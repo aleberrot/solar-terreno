@@ -1,77 +1,69 @@
-import { DeviceMotion } from "expo-sensors";
-import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { DeviceMotion } from 'expo-sensors';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { ThemedText } from '@/components/themed-text';
+
+const UPDATE_INTERVAL_MS = 200;
 const WINDOW_SIZE = 5;
 
 export default function AngleDisplay() {
-    const [angle, setAngle] = useState<number | null>(null);
-    // El historial persiste entre renders. Solo el promedio se muestra en pantalla.
-    const angleRef = useRef<number[]>([]);
+  const [angle, setAngle] = useState<number | null>(null);
 
-    useEffect(() => {
-        DeviceMotion.setUpdateInterval(200);
-        const subscription = DeviceMotion.addListener(({ accelerationIncludingGravity }) => {
-            const newAngle = calculateInclination(
-                accelerationIncludingGravity.x,
-                accelerationIncludingGravity.y,
-                accelerationIncludingGravity.z
-            );
-            // Una muestra inválida sesgaría el promedio si la contáramos como 0°.
-            if (newAngle === null) return;
+  useEffect(() => {
+    // Cada suscripción conserva su propio historial entre lecturas.
+    const readings: number[] = [];
+    DeviceMotion.setUpdateInterval(UPDATE_INTERVAL_MS);
 
-            const readings = angleRef.current;
-            readings.push(newAngle);
-            if (readings.length > WINDOW_SIZE) {
-                readings.shift();
-            }
+    const subscription = DeviceMotion.addListener(({ accelerationIncludingGravity }) => {
+      const { x, y, z } = accelerationIncludingGravity;
+      const newAngle = calculateInclination(x, y, z);
 
-            // Al iniciar, dividimos solo por la cantidad de muestras disponibles.
-            const sum = readings.reduce((total, reading) => total + reading, 0);
-            setAngle(sum / readings.length);
-        });
+      // Una muestra inválida sesgaría el promedio si la contáramos como 0°.
+      if (newAngle === null) return;
 
-        return () => {
-            subscription.remove();
-        };
-    }, []);
+      readings.push(newAngle);
+      if (readings.length > WINDOW_SIZE) {
+        readings.shift();
+      }
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.text}>
-                {angle === null ? "Esperando lectura..." : `Inclinación: ${angle.toFixed(1)}°`}
-            </Text>
-        </View>
-    )
+      // Al iniciar, dividimos solo por la cantidad de muestras disponibles.
+      const sum = readings.reduce((total, reading) => total + reading, 0);
+      setAngle(sum / readings.length);
+    });
 
+    return () => subscription.remove();
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      <ThemedText themeColor="textSecondary">Inclinación del paño</ThemedText>
+      <ThemedText type={angle === null ? 'default' : 'title'} style={styles.value}>
+        {angle === null ? 'Esperando lectura…' : `${angle.toFixed(1)}°`}
+      </ThemedText>
+    </View>
+  );
 }
 
-function calculateInclination(x: number, y: number, z: number): number | null{
-    
-    if (![x,y,z].every(Number.isFinite)){
-        return null; // Invalid input
-    }
-    const parallel = Math.hypot(x, y);
-    const perpendicular = Math.abs(z);
+function calculateInclination(x: number, y: number, z: number): number | null {
+  if (![x, y, z].every(Number.isFinite)) return null;
 
-    if (parallel === 0 && perpendicular === 0) {
-        return null; // No inclination can be calculated
-    }
+  // Al girar el teléfono sobre el paño cambian x e y, pero su magnitud se conserva.
+  const parallel = Math.hypot(x, y);
+  const perpendicular = Math.abs(z);
+  if (parallel === 0 && perpendicular === 0) return null;
 
-    const radians = Math.atan2(parallel, perpendicular);
-    return radians * (180 / Math.PI); // Convert to degrees
-    
+  const radians = Math.atan2(parallel, perpendicular);
+  return radians * (180 / Math.PI);
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    text: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: '#333',
-    },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  value: {
+    fontVariant: ['tabular-nums'],
+  },
 });
