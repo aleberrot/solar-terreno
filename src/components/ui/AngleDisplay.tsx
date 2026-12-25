@@ -1,22 +1,35 @@
 import { DeviceMotion } from "expo-sensors";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-export default function AngleDisplay(){
+const WINDOW_SIZE = 5;
+
+export default function AngleDisplay() {
     const [angle, setAngle] = useState<number | null>(null);
+    // El historial persiste entre renders. Solo el promedio se muestra en pantalla.
+    const angleRef = useRef<number[]>([]);
 
-
-    useEffect(() =>{
+    useEffect(() => {
         DeviceMotion.setUpdateInterval(200);
-        // Subscribe to device motion updates
         const subscription = DeviceMotion.addListener(({ accelerationIncludingGravity }) => {
-            setAngle(calculateInclination(
+            const newAngle = calculateInclination(
                 accelerationIncludingGravity.x,
                 accelerationIncludingGravity.y,
                 accelerationIncludingGravity.z
-            ));
-        });
+            );
+            // Una muestra inválida sesgaría el promedio si la contáramos como 0°.
+            if (newAngle === null) return;
 
+            const readings = angleRef.current;
+            readings.push(newAngle);
+            if (readings.length > WINDOW_SIZE) {
+                readings.shift();
+            }
+
+            // Al iniciar, dividimos solo por la cantidad de muestras disponibles.
+            const sum = readings.reduce((total, reading) => total + reading, 0);
+            setAngle(sum / readings.length);
+        });
 
         return () => {
             subscription.remove();
