@@ -1,4 +1,5 @@
-import { StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -12,6 +13,11 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ThemedText type="subtitle">Solar Terreno</ThemedText>
         <AngleDisplay />
+        <Link href="/configuracion" asChild>
+          <Pressable style={styles.commissioningButton} accessibilityRole="button">
+            <ThemedText>Preparar configuración de equipos →</ThemedText>
+          </Pressable>
+        </Link>
         <ThemedText themeColor="textSecondary" style={styles.hint}>
           Apoya el teléfono sobre el paño y espera a que la lectura se estabilice.
         </ThemedText>
@@ -32,6 +38,14 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  commissioningButton: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: '#2377C7',
+    borderRadius: 12,
+    padding: 12,
+    justifyContent: 'center',
   },
   hint: {
     textAlign: 'center',
