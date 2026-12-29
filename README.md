@@ -25,3 +25,43 @@ En cada teléfono, usa referencias verificadas y un apoyo sin desnivel por la c�
 | --- | --- | --- | --- | --- |
 | iPhone | — | — | — | — |
 | Android | — | — | — | — |
+
+## M2 · Preparación de equipos (en desarrollo)
+
+- Ruta `/configuracion`: identificador de instalación/modelo y lista de verificaciones.
+- No configura físicamente equipos, no persiste datos todavía y requiere revisión de seguridad.
+- Detalles en [M2-COMMISSIONING.md](docs/M2-COMMISSIONING.md).
+
+## M3 · Inicio y boceto de rieles L (PR de revisión)
+
+### Cambios
+
+- `/` es ahora el panel de acceso a las herramientas.
+- `/inclinometro`: se trasladó aquí el sensor, sin iniciarlo en Home.
+- `AngleDisplay`: protege eventos sin `accelerationIncludingGravity`, verifica disponibilidad/permisos y muestra el estado del sensor. Soluciona la causa más probable del error `Cannot read property 'x' of undefined`; hace falta reproducir y verificar en teléfonos.
+- `/rieles`: formulario de longitud total, tramos unidos, paneles, orientación, número de patas L y retiro de extremos.
+- `railLayout.ts`: cálculo geométrico puro y posiciones contadas **desde el extremo izquierdo hasta el centro del anclaje**.
+
+### Alcance y límites
+
+La pantalla de rieles solo calcula **puntos idealizados igualmente espaciados** de un conjunto continuo de rieles. No prescribe dónde perforar ni verifica que cada punto coincida con una viga, cumpla la capacidad del anclaje o respete las reglas del fabricante sobre uniones, luces, voladizos, dilatación térmica, cargas de viento y nieve.
+
+Por ahora la orientación y número de paneles se registran, pero **no** influyen en la separación: faltan dimensiones de los módulos, disposición de sus zonas de sujeción, separación entre filas, tipo/modelo de riel y fijación, cargas y estructura del techo. Además, la entrada `tramos` supone segmentos iguales; no modela longitudes distintas.
+
+Ejemplo ilustrativo: 14,1 m / 3 segmentos / 9 patas / 40 cm de retiro desde cada extremo. Separación uniforme `(14,1 - 2 × 0,4) / (9 - 1) = 1,6625 m`; segmentos 3/3/3. **No utilizar como plano de fijaciones**.
+
+La elección de las posiciones estructurales y el número de soportes debe basarse en el proyecto y en los manuales aplicables. Como referencia de los factores a revisar, consulta el [manual de instalación Unirac SolarMount](https://unirac.com/wp-content/uploads/bsk-pdf-manager/2025/09/SM-Installation-Guide_-20250808_R.pdf). No extrapolar sus valores a otros sistemas.
+
+### Pruebas de aceptación pendientes
+
+1. `npx tsc --noEmit` y `npm run lint`.
+2. Probar en Android e iOS: sin permisos, sin sensor, datos de gravedad faltantes y lectura normal.
+3. Comprobar en Home los tres accesos rápidos y el regreso desde cada herramienta.
+4. Validar entradas del calculador: longitudes/cantidades inválidas, cero patas, retiros negativos y longitudes razonables.
+5. Contrastar salidas numéricas con cálculos independientes.
+6. Verificar contraste/teclado/scroll en modo oscuro.
+7. No usar el inclinómetro para certificación sin completar las pruebas físicas M1.
+
+### Protocolo de commits
+
+Un cambio lógico por commit; crear rama por milestone y Pull Request en borrador. No hacer merge ni liberar a usuarios sin revisión funcional y de seguridad.
