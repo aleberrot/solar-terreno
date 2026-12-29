@@ -65,3 +65,18 @@ La elección de las posiciones estructurales y el número de soportes debe basar
 ### Protocolo de commits
 
 Un cambio lógico por commit; crear rama por milestone y Pull Request en borrador. No hacer merge ni liberar a usuarios sin revisión funcional y de seguridad.
+
+## M3 hotfix · Permisos de inclinómetro y contraste
+
+- **Sensor**: lectura iniciada mediante botón del usuario, en lugar de pedir permiso al montar la pantalla. Esto permite al navegador solicitar permiso tras una interacción y evita la solicitud sorpresa. Incluye estados de permiso denegado, no disponible, error y botón para abrir ajustes en móvil.
+- **Ciclo de vida**: se elimina la suscripción al salir y se evita crearla tras desmontar el componente.
+- **Modo oscuro**: `/rieles` y `/configuracion` utilizan colores de primer plano, fondo y bordes derivados del tema; botones de orientación son `Pressable` con estado accesible. Las advertencias mantienen contraste legible.
+- Los datos de rieles siguen siendo **solo geometría**, sin aprobación estructural.
+
+### Validación pendiente
+
+1. Ejecutar `npx tsc --noEmit` y `npm run lint` y corregir cualquier error.
+2. Probar inclinómetro en dispositivo físico, incluyendo permiso inicialmente denegado y permiso autorizado.
+3. Si no aparece diálogo de permiso, comprobar versión de Expo Go/build, ajustes del sistema y navegador; no asumir que la falta de diálogo significa un bug de UI.
+4. Probar los formularios en modo oscuro y claro, Android e iOS, con teclado y texto grande.
+5. Confirmar visualmente contraste de campos, chips de posiciones, botones vertical/horizontal y advertencias.
