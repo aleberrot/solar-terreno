@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -40,15 +40,17 @@ export default function HomeScreen() {
             Accesos rápidos
           </ThemedText>
           {TOOLS.map((tool) => (
-            <Link key={tool.href} href={tool.href} style={styles.card}>
-              <View style={styles.cardContent}>
+            <Link key={tool.href} href={tool.href} asChild>
+              <Pressable style={styles.card} accessibilityRole="button">
+                <View style={styles.cardContent}>
                 <ThemedText type="subtitle">{tool.icon}</ThemedText>
                 <View style={styles.cardText}>
                   <ThemedText type="smallBold">{tool.title}</ThemedText>
                   <ThemedText themeColor="textSecondary">{tool.description}</ThemedText>
                 </View>
-                <ThemedText>›</ThemedText>
-              </View>
+                  <ThemedText>›</ThemedText>
+                </View>
+              </Pressable>
             </Link>
           ))}
           <ThemedText themeColor="textSecondary" type="small" style={styles.footer}>
