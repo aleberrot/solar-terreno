@@ -18,6 +18,7 @@ export default function AngleDisplay() {
   const subscriptionRef = useRef<ReturnType<typeof DeviceMotion.addListener> | null>(null);
   const readingsRef = useRef<number[]>([]);
   const startingRef = useRef(false);
+  const mountedRef = useRef(true);
 
   const stop = useCallback(() => {
     subscriptionRef.current?.remove();
@@ -31,7 +32,9 @@ export default function AngleDisplay() {
 
   useEffect(() => {
     // El sensor se libera al abandonar la herramienta para ahorrar batería.
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       subscriptionRef.current?.remove();
       subscriptionRef.current = null;
     };
@@ -46,6 +49,7 @@ export default function AngleDisplay() {
     try {
       // La solicitud proviene de este botón: requisito para Safari móvil.
       const permission = await DeviceMotion.requestPermissionsAsync();
+      if (!mountedRef.current) return;
       if (!permission.granted) {
         setSensorState('denied');
         setMessage(
@@ -57,6 +61,7 @@ export default function AngleDisplay() {
       }
 
       const available = await DeviceMotion.isAvailableAsync();
+      if (!mountedRef.current) return;
       if (!available) {
         setSensorState('unavailable');
         setMessage('El sensor no está disponible en este dispositivo o navegador.');
@@ -84,8 +89,10 @@ export default function AngleDisplay() {
       });
       setMessage('Esperando primera lectura…');
     } catch {
-      setSensorState('error');
-      setMessage('No se pudo iniciar el sensor. Revisa los permisos e inténtalo de nuevo.');
+      if (mountedRef.current) {
+        setSensorState('error');
+        setMessage('No se pudo iniciar el sensor. Revisa los permisos e inténtalo de nuevo.');
+      }
     } finally {
       startingRef.current = false;
     }
