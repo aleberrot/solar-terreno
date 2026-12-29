@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { useTheme } from '@/hooks/use-theme';
+import { useColorScheme } from 'react-native';
 
 // Esta ficha prepara una puesta en marcha: no se conecta ni escribe en equipos.
 const CHECKS = [
@@ -16,6 +18,10 @@ const CHECKS = [
 type CheckId = (typeof CHECKS)[number]['id'];
 
 export default function ConfiguracionScreen() {
+  const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
+  const borderColor = dark ? '#667085' : '#8D959F';
+  const activeBackground = dark ? '#244968' : '#DCEEFF';
   const [siteName, setSiteName] = useState('');
   const [deviceModel, setDeviceModel] = useState('');
   const [checks, setChecks] = useState<CheckId[]>([]);
@@ -47,7 +53,10 @@ export default function ConfiguracionScreen() {
               autoCapitalize="words"
               onChangeText={setSiteName}
               placeholder="Ej.: Casa Los Álamos"
-              style={styles.input}
+              placeholderTextColor={theme.textSecondary}
+              style={[styles.input, {
+                color: theme.text, backgroundColor: theme.backgroundElement, borderColor,
+              }]}
               value={siteName}
             />
             <ThemedText type="smallBold">Modelo exacto del equipo</ThemedText>
@@ -56,7 +65,10 @@ export default function ConfiguracionScreen() {
               autoCapitalize="characters"
               onChangeText={setDeviceModel}
               placeholder="Ej.: SUN2000-... (según etiqueta)"
-              style={styles.input}
+              placeholderTextColor={theme.textSecondary}
+              style={[styles.input, {
+                color: theme.text, backgroundColor: theme.backgroundElement, borderColor,
+              }]}
               value={deviceModel}
             />
           </View>
@@ -74,7 +86,10 @@ export default function ConfiguracionScreen() {
                   accessibilityState={{ checked }}
                   key={check.id}
                   onPress={() => toggleCheck(check.id)}
-                  style={[styles.check, checked && styles.selectedCheck]}
+                  style={[styles.check, {
+                    borderColor: checked ? '#4E9EEC' : borderColor,
+                    backgroundColor: checked ? activeBackground : theme.backgroundElement,
+                  }]}
                 >
                   <ThemedText>{checked ? '☑' : '☐'}</ThemedText>
                   <ThemedText style={styles.checkLabel}>{check.label}</ThemedText>
@@ -83,7 +98,7 @@ export default function ConfiguracionScreen() {
             })}
           </View>
 
-          <View style={styles.summary}>
+          <View style={[styles.summary, { backgroundColor: activeBackground }]}>
             <ThemedText type="smallBold">
               {readyForReview ? 'Ficha lista para revisión' : 'Ficha incompleta'}
             </ThemedText>
@@ -127,7 +142,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
   },
-  selectedCheck: { borderColor: '#2377C7', backgroundColor: 'rgba(35,119,199,0.09)' },
   checkLabel: { flex: 1 },
   summary: { padding: 16, gap: 8, borderRadius: 12, backgroundColor: 'rgba(35,119,199,0.09)' },
 });
